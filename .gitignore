@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+*.egg-info/
+
+# 数据与模型权重
+datasets/
+data/
+*.pt
+*.pth
+*.onnx
+*.h5
+*.ckpt
+runs/
+outputs/
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+stats.csv
