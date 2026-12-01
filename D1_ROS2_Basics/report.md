@@ -50,6 +50,8 @@ rqt_graph
 | `/turtlesim` | `/turtle1/pose` | `turtlesim/msg/Pose` | 发布 |
 | `/square_mover` | `/turtle1/pose` | `turtlesim/msg/Pose` | 订阅 |
 
+> 注：`rqt_graph` 中还显示了 `/turtle1/color_sensor` 与 `/turtle1/rotate_absolute`，它们是 turtlesim 自带的话题/动作，本节点未使用。
+
 ## 7. 思考题
 
 1. 相比将所有功能写在单一主程序循环中，机器人系统采用多节点松耦合通信架构有哪些工程优势？
