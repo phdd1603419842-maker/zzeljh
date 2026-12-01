@@ -1,8 +1,8 @@
 # D.1 ROS 2 环境配置、通信机制与基础控制
 
-> 状态：⬜ 未开始
-> 代码：`ros2_ws/`（待补）
-> 截图：`images/`（待补）
+> 状态：🟡 进行中（环境、节点代码、正方形轨迹已完成；待补 rqt_graph 截图与思考题）
+> 代码：`ros2_ws/src/turtle_ctrl/`
+> 截图：`images/turtlesim.png`、`images/rqt_graph.png`
 
 ## 1. 学习目标
 
@@ -10,10 +10,10 @@
 
 ## 2. 环境
 
-- Ubuntu 版本：22.04 / 24.04
-- ROS 2 发行版：Humble / Jazzy
-- 安装方式：官方 apt 源 / 鱼香 ROS 一键安装
-- 验证：`ros2 run demo_nodes_cpp talker`
+- Ubuntu 版本：22.04.5 LTS（VMware Workstation 虚拟机）
+- ROS 2 发行版：Humble
+- 安装方式：中科大镜像源 apt 安装
+- 验证：`ros2 pkg list | grep turtlesim` 有输出，`curl -I https://github.com` 返回 HTTP/2 200
 
 ## 3. 常用命令记录
 
@@ -27,11 +27,13 @@ rqt_graph
 
 ## 4. 控制节点实现
 
-- [ ] 创建功能包（`rclpy`）
-- [ ] 发布 `/turtle1/cmd_vel`（`geometry_msgs/Twist`）
-- [ ] 订阅 `/turtle1/pose`（`turtlesim/Pose`）
-- [ ] 实现按几何轨迹巡航，或基于位姿反馈的闭环定点控制
-- [ ] 记录运行效果
+- [x] 创建功能包（`rclpy`）
+- [x] 发布 `/turtle1/cmd_vel`（`geometry_msgs/Twist`）
+- [x] 订阅 `/turtle1/pose`（`turtlesim/Pose`）
+- [x] 实现按几何轨迹巡航，或基于位姿反馈的闭环定点控制
+- [x] 记录运行效果
+
+控制逻辑：`square_mover` 节点以 10 Hz 定时器运行，先读取 `/turtle1/pose` 获得当前位置与朝向，再依次前往以起点为基准的 4 个正方形顶点；每个顶点先原地转向目标方向（`phase='turn'`），对准后前进（`phase='drive'`），到达阈值 0.08 后切换到下一个顶点。
 
 ## 5. 运行结果
 
@@ -43,7 +45,10 @@ rqt_graph
 
 | 节点 | 话题 / 服务 | 消息类型 | 方向 |
 | --- | --- | --- | --- |
-| | | | |
+| `/square_mover` | `/turtle1/cmd_vel` | `geometry_msgs/msg/Twist` | 发布 |
+| `/turtlesim` | `/turtle1/cmd_vel` | `geometry_msgs/msg/Twist` | 订阅 |
+| `/turtlesim` | `/turtle1/pose` | `turtlesim/msg/Pose` | 发布 |
+| `/square_mover` | `/turtle1/pose` | `turtlesim/msg/Pose` | 订阅 |
 
 ## 7. 思考题
 
