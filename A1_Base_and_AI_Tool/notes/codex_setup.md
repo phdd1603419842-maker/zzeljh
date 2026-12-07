@@ -97,7 +97,21 @@ The 'gpt-5.1-codex' model is not supported when using Codex with a ChatGPT accou
 原因：Codex 模型需要 ChatGPT Plus / Pro / Business 等付费套餐，Free 账号不可用。
 处理：改用 DeepSeek API（见下）。
 
-## 6. 改用 DeepSeek API
+## 6. 改用 DeepSeek API（在 0.174 上已失效）
+
+> **重要**：Codex CLI 0.174 已移除 `wire_api = "chat"`，只支持 OpenAI 的 Responses 接口。
+> 运行会报：
+>
+> ```text
+> Error: `wire_api = "chat"` is no longer supported.
+> How to fix: set `wire_api = "responses"` in your provider config.
+> ```
+>
+> 而 DeepSeek 只提供 Chat Completions，没有 Responses 接口，因此 **Codex + DeepSeek 在当前版本不可行**。
+> 若要继续用 Codex，只能：① 升级 ChatGPT Plus 使用官方模型；② 降级 Codex 到仍支持 chat 的旧版本（不保证稳定）。
+> 本次最终改用 **OpenCode 2.4.5 + DeepSeek V4.1 Flash**，见 `report.md` 第 2.2 节。
+
+以下配置仅作记录，当前版本不可用：
 
 `~/.codex/config.toml`：
 
