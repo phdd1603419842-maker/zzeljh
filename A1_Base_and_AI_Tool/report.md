@@ -1,73 +1,86 @@
 # A.1 网络环境、AI 开发工具、Linux 与 Git 配置
 
-> 状态：🟡 进行中（仓库初始化与首个脚本已完成；WSL2 / Linux 部分待完成）
+> 状态：🟡 进行中（环境、AI 工具、脚本已完成；心得与流程图待补）
 > 代码：`src/file_stats.py`
-> 截图：`images/file_stats_run.png`
+> 截图：`images/02_uv_venv.png`、`images/05_opencode.png`、`images/file_stats_run.png`
 
 ## 1. 学习目标
 
-用自己的话写：本节要解决什么问题？为什么它是后面 B.1–E.1 的前置基础？
-（提示：网络、Linux、虚拟环境、Git 四件事分别解决什么问题。）
+本节解决的是后面所有任务的基础环境：能稳定访问 GitHub 和模型 API；有一个可用的 Linux 环境；能用虚拟环境隔离 Python 依赖；能用 Git 管理代码。这四件事分别对应网络、Linux、环境隔离和版本管理，缺一个，后面的 OpenCV、YOLO、ROS 2 都会卡住。
 
 ## 2. 配置过程
 
 ### 2.1 宿主机网络与账号
 
-- Clash Verge 配置与浏览器验证：
-- GitHub 账号：
-- DeepSeek API Key：已申请（不要贴明文 Key）
+- 代理：使用 **Clash for Windows**（不是 Clash Verge），系统代理 `127.0.0.1:4980`
+- 虚拟机通过 Windows 上的转发 `192.168.201.1:4981` 使用宿主机代理
+- GitHub 账号：`phdd1603419842-maker`
+- DeepSeek API：已申请，账户 `182****25`，API 余额可用
 
 ### 2.2 AI 开发工具接入
 
-- 工具名称（Claude Code / Codex / OpenCode 等）：
-- 接入方式（API Key / 模型名）：
-- 验证结果（能否读写文件、执行命令）：
+- 先安装 **Codex CLI 0.174.0**，但 ChatGPT 免费账号不支持 Codex 模型，报错：
+  `The 'gpt-5.1-codex' model is not supported when using Codex with a ChatGPT account.`
+- 改用 **OpenCode 2.4.5**，通过 `/connect` 接入 DeepSeek API
+- 使用模型：`DeepSeek V4.1 Flash 1017`
+- 验证：让它创建一个 `hello.py` 打印当前时间并运行，成功输出
+  `当前时间: 2026-12-07 18:04:12`（见 `images/05_opencode.png`）
 
-### 2.3 Linux 环境（待完成）
+### 2.3 Linux 环境
 
-- 方案选择：WSL2 / 虚拟机 / 双系统，为什么选它？
-- Ubuntu 版本：
-- 终端网络验证：`curl -I https://github.com` 的结果：
+- 方案：**VMware 虚拟机**，而不是 WSL2。原因是机器上已有 Ubuntu 虚拟机，并且已经装好 ROS 2 Humble，可直接复用，不需要重复搭建
+- Ubuntu 版本：22.04.5 LTS
+- 网络：VMware NAT（虚拟机 IP `192.168.201.128`）
+- 验证：`curl -I https://github.com` 返回 HTTP 200；访问 `chatgpt.com` 时通过宿主机转发代理
 
 ### 2.4 Python 虚拟环境
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python A1_Base_and_AI_Tool\src\file_stats.py . --top 10 --csv stats.csv
+- 工具：**uv 0.13.10**（没有用 conda）
+- 创建与激活：
+
+```bash
+cd ~/zzeljh
+uv venv
+source .venv/bin/activate
+uv pip install numpy
 ```
 
-- 创建与激活是否成功：
-- 脚本运行结果概述：
+- 脚本运行结果：统计到 21 个文件、7 种类型，输出表格并保存 CSV（见 `images/02_uv_venv.png`）
 
 ### 2.5 Git 配置与提交
 
-- `git config user.name`：
+- `git config user.name`：`phdd1603419842-maker`
 - 远程仓库：`https://github.com/phdd1603419842-maker/zzeljh.git`
-- 提交记录：见仓库 commit 历史
+- 提交记录：见仓库 commit 历史（D.1、A.1 等多次提交）
 
 ## 3. 核心代码说明
 
-自己写（5–10 行关键代码即可），按「输入 → 处理 → 输出」说明：
+`file_stats.py` 的逻辑：
 
-- 输入：
-- 处理：
-- 输出：
+- **输入**：要统计的目录路径、`--top` 显示条数、可选 `--csv` 输出路径
+- **处理**：用 `os.walk` 遍历目录，跳过 `.git`、`.venv`、`datasets` 等目录；用 `defaultdict` 按扩展名累加文件数量和字节数；按总大小排序
+- **输出**：在终端打印“类型 / 数量 / 大小 / 占比”表格；传入 `--csv` 时额外导出 UTF-8-SIG 编码的 CSV
 
 ## 4. 运行结果
 
-![文件统计脚本运行结果](images/file_stats_run.png)
+![uv 虚拟环境与脚本运行](images/02_uv_venv.png)
+
+![OpenCode 接入 DeepSeek 并运行 hello.py](images/05_opencode.png)
+
+![Windows 下的脚本运行结果](images/file_stats_run.png)
 
 ## 5. 思考与总结
 
 ### 5.1 遇到的问题与解决方法
 
-（记录真实踩坑，例如终端代理、虚拟环境激活、Git 推送认证等。）
+- **虚拟机连不上宿主机代理**：Clash 默认只监听 `127.0.0.1:4980`，虚拟机访问不到。改为在 Windows 上起一个只监听 `192.168.201.1:4981` 的转发，并放行防火墙，虚拟机再用这个端口作代理
+- **Codex CLI 配置 DeepSeek 失败**：0.174 版本移除了 `wire_api = "chat"`，只支持 Responses 接口，而 DeepSeek 只提供 Chat Completions，最终改用 OpenCode
+- **ChatGPT 免费账号不能用 Codex 模型**：需要 Plus/Pro 套餐，培训没必要为此付费
 
 ### 5.2 AI 开发工具与网页对话 AI 的差异
 
-（必须自己写，结合真实使用体验：能否直接读写本地文件、执行命令、形成「读代码—改代码—跑测试」闭环。）
+（自己写 3–5 句：网页版只能给文字建议，工程级工具能直接读写本地文件、执行命令、看到报错再改，形成闭环；结合这次让 OpenCode 创建并运行 hello.py 的体验。）
 
 ## 6. 工作流程图（待补）
 
-可用 draw.io / Excalidraw 画：自然语言指令 → AI 工具 → 读写文件 / 执行命令 → 返回结果。
+自然语言指令 → AI 工具（OpenCode）→ 读取项目文件 / 生成代码 → 请求执行命令 → 返回结果 → 继续修改。
