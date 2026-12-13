@@ -36,3 +36,6 @@ stats.csv
 manual_annotation/*.zip
 
 B2_YOLO_Detection/manual_annotation/*.zip
+
+# Ultralytics 运行时配置
+Ultralytics/
