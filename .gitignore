@@ -34,3 +34,5 @@ stats.csv
 
 # 标注导出压缩包
 manual_annotation/*.zip
+
+B2_YOLO_Detection/manual_annotation/*.zip
