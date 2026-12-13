@@ -31,3 +31,6 @@ stats.csv
 
 # Ultralytics 缓存
 .ultralytics/
+
+# 标注导出压缩包
+manual_annotation/*.zip
