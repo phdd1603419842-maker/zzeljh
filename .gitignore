@@ -28,3 +28,6 @@ Thumbs.db
 # 日志
 *.log
 stats.csv
+
+# Ultralytics 缓存
+.ultralytics/
